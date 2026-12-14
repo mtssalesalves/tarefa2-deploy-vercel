@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Controle de Gastos Mensais — Tarefa 2 | Matheus Sales Alves</title>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Cabeçalho Mobile-First (Flexbox) -->
+    <header class="topbar">
+      <div class="topbar__inner">
+        <div class="brand">
+          <div class="brand__mark" aria-hidden="true">R$</div>
+          <div>
+            <h1 class="brand__title">FinControl Mensal</h1>
+            <p class="brand__subtitle">Controle de Gastos e Contas a Pagar</p>
+          </div>
+        </div>
+
+        <!-- Navegação entre Frames (Flexbox) -->
+        <nav class="frame-nav" aria-label="Navegação principal">
+          <button type="button" class="frame-nav__btn is-active" data-frame="dashboard">
+            Visão Geral
+          </button>
+          <button type="button" class="frame-nav__btn" data-frame="pending">
+            Pendentes
+          </button>
+          <button type="button" class="frame-nav__btn" data-frame="paid">
+            Pagas
+          </button>
+          <button type="button" class="frame-nav__btn" data-frame="reports">
+            Relatórios
+          </button>
+        </nav>
+
+        <div class="topbar__actions">
+          <button type="button" id="btn-open-modal" class="btn btn--primary">
+            + Novo Gasto
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Conteúdo Principal -->
+    <main class="main-content">
+      <!-- =========================================================
+           FRAME 1: VISÃO GERAL (Dashboard, KPIs, Pílulas, Gráfico)
+           ========================================================= -->
+      <section id="frame-dashboard" class="app-frame is-active" aria-labelledby="title-dashboard">
+        <h2 id="title-dashboard" class="sr-only">Visão Geral dos Gastos</h2>
+
+        <!-- Banner Hero Financeiro (Flexbox + Grid) -->
+        <section class="hero-card">
+          <div class="hero-card__info">
+            <span class="hero-card__eyebrow">Resumo do Mês Selecionado</span>
+            <div class="hero-card__amount" id="kpi-total">R$ 0,00</div>
+            <p class="hero-card__meta" id="kpi-meta">Carregando lançamentos...</p>
+          </div>
+
+          <div class="hero-card__controls">
+            <label class="field-inline">
+              <span>Mês:</span>
+              <input type="month" id="filter-month" class="input input--light" />
+            </label>
+            <button type="button" id="btn-go-reports" class="btn btn--ghost-light">
+              Extrair Relatório
+            </button>
+          </div>
+        </section>
+
+        <!-- Grade de KPIs (CSS Grid Responsivo) -->
+        <section class="kpi-grid" aria-label="Indicadores financeiros">
+          <article class="kpi-card">
+            <span class="kpi-card__label">Média de Gasto / Dia</span>
+            <strong class="kpi-card__value kpi-card__value--accent" id="kpi-daily-avg">R$ 0,00</strong>
+            <span class="kpi-card__hint" id="kpi-daily-hint">Base: 30 dias</span>
+          </article>
+
+          <article class="kpi-card">
+            <span class="kpi-card__label">Contas Pagas</span>
+            <strong class="kpi-card__value kpi-card__value--success" id="kpi-paid">R$ 0,00</strong>
+            <span class="kpi-card__hint" id="kpi-paid-count">0 contas quitadas</span>
+          </article>
+
+          <article class="kpi-card">
+            <span class="kpi-card__label">Contas Pendentes</span>
+            <strong class="kpi-card__value kpi-card__value--warning" id="kpi-pending">R$ 0,00</strong>
+            <span class="kpi-card__hint" id="kpi-pending-count">0 contas a pagar</span>
+          </article>
+
+          <article class="kpi-card">
+            <span class="kpi-card__label">Maior Categoria</span>
+            <strong class="kpi-card__value" id="kpi-top-cat">—</strong>
+            <span class="kpi-card__hint" id="kpi-top-cat-val">R$ 0,00</span>
+          </article>
+        </section>
+
+        <!-- Dropdown com Checkbox para Filtro por Categoria (estilo e-commerce) -->
+        <section class="card">
+          <div class="card__header">
+            <div>
+              <h3 class="card__title">Filtrar por Categoria</h3>
+              <p class="card__subtitle" id="active-filter-label">Exibindo todas as categorias</p>
+            </div>
+            <div class="cat-dropdown" id="cat-dropdown">
+              <button type="button" class="cat-dropdown__trigger" id="cat-dropdown-btn" aria-expanded="false">
+                <span id="cat-dropdown-label">Categorias (Todas)</span>
+                <span class="cat-dropdown__arrow" aria-hidden="true">▾</span>
+              </button>
+              <div class="cat-dropdown__menu" id="cat-dropdown-menu" hidden>
+                <div class="cat-dropdown__actions">
+                  <button type="button" id="btn-cat-all" class="btn-link">Marcar todas</button>
+                  <button type="button" id="btn-cat-clear" class="btn-link">Limpar</button>
+                </div>
+                <div id="category-checkboxes" class="cat-dropdown__list" role="group" aria-label="Categorias de gastos"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Grid Principal: Gráfico Mensal + Resumo de Categorias -->
+        <section class="dashboard-grid">
+          <article class="card">
+            <div class="card__header">
+              <div>
+                <h3 class="card__title">Gráfico de Gastos Mensais</h3>
+                <p class="card__subtitle">Comparativo dos últimos 6 meses (R$)</p>
+              </div>
+              <span class="badge badge--info" id="chart-avg-badge">Média/dia: R$ 0,00</span>
+            </div>
+            <div id="monthly-chart" class="chart-container" aria-label="Gráfico de barras de gastos mensais"></div>
+          </article>
+
+          <article class="card">
+            <div class="card__header">
+              <div>
+                <h3 class="card__title">Distribuição por Categoria</h3>
+                <p class="card__subtitle">Participação no total do mês</p>
+              </div>
+            </div>
+            <div id="category-breakdown" class="breakdown-list"></div>
+          </article>
+        </section>
+
+        <!-- Extrato Rápido CRUD -->
+        <section class="card">
+          <div class="card__header">
+            <div>
+              <h3 class="card__title">Últimos Lançamentos (CRUD)</h3>
+              <p class="card__subtitle">Clique para editar, excluir ou alternar status pago/pendente</p>
+            </div>
+            <button type="button" id="btn-see-all-bills" class="btn btn--outline btn--sm">
+              Ver Contas Pendentes →
+            </button>
+          </div>
+          <div id="dashboard-list" class="expense-stack"></div>
+        </section>
+      </section>
+
+      <!-- =========================================================
+           FRAME 2: CONTAS PENDENTES (A Pagar)
+           ========================================================= -->
+      <section id="frame-pending" class="app-frame" aria-labelledby="title-pending">
+        <div class="frame-header">
+          <div>
+            <h2 id="title-pending" class="frame-header__title">Contas Pendentes (A Pagar)</h2>
+            <p class="frame-header__desc">Acompanhe seus vencimentos em aberto e dê baixa com um clique.</p>
+          </div>
+          <div class="frame-header__actions">
+            <input type="search" id="search-pending" class="input" placeholder="Buscar conta pendente..." />
+          </div>
+        </div>
+
+        <article class="card card--pending">
+          <div class="card__header">
+            <div>
+              <h3 class="card__title">Em Aberto</h3>
+              <p class="card__subtitle" id="pending-panel-summary">0 contas • R$ 0,00</p>
+            </div>
+            <span class="badge badge--warning">A Pagar</span>
+          </div>
+          <div id="pending-list" class="expense-stack"></div>
+        </article>
+      </section>
+
+      <!-- =========================================================
+           FRAME 3: CONTAS PAGAS (Quitadas)
+           ========================================================= -->
+      <section id="frame-paid" class="app-frame" aria-labelledby="title-paid">
+        <div class="frame-header">
+          <div>
+            <h2 id="title-paid" class="frame-header__title">Contas Pagas (Quitadas)</h2>
+            <p class="frame-header__desc">Histórico de contas já liquidadas no seu controle financeiro.</p>
+          </div>
+          <div class="frame-header__actions">
+            <input type="search" id="search-paid" class="input" placeholder="Buscar conta paga..." />
+          </div>
+        </div>
+
+        <article class="card card--paid">
+          <div class="card__header">
+            <div>
+              <h3 class="card__title">Quitadas</h3>
+              <p class="card__subtitle" id="paid-panel-summary">0 contas • R$ 0,00</p>
+            </div>
+            <span class="badge badge--success">Quitadas</span>
+          </div>
+          <div id="paid-list" class="expense-stack"></div>
+        </article>
+      </section>
+
+      <!-- =========================================================
+           FRAME 3: RELATÓRIOS DO PERÍODO (Frame Dedicado)
+           ========================================================= -->
+      <section id="frame-reports" class="app-frame" aria-labelledby="title-reports">
+        <div class="frame-header">
+          <div>
+            <h2 id="title-reports" class="frame-header__title">Relatório do Período de Gastos</h2>
+            <p class="frame-header__desc">Filtre o intervalo de datas, analise a média diária e exporte em CSV ou PDF/Impressão.</p>
+          </div>
+          <div class="frame-header__actions">
+            <button type="button" id="btn-export-csv" class="btn btn--outline">Exportar CSV</button>
+            <button type="button" id="btn-print-report" class="btn btn--primary">Imprimir / PDF</button>
+          </div>
+        </div>
+
+        <!-- Filtros do Relatório (CSS Grid) -->
+        <section class="card">
+          <form id="report-filter-form" class="report-filters">
+            <label class="field">
+              <span>Data Inicial</span>
+              <input type="date" id="report-start" class="input" />
+            </label>
+            <label class="field">
+              <span>Data Final</span>
+              <input type="date" id="report-end" class="input" />
+            </label>
+            <label class="field">
+              <span>Categoria</span>
+              <select id="report-category" class="input"></select>
+            </label>
+            <label class="field">
+              <span>Forma de Pagamento</span>
+              <select id="report-payment" class="input">
+                <option value="all">Todas</option>
+                <option value="cartao">Cartão</option>
+                <option value="dinheiro">Dinheiro</option>
+                <option value="pix">Pix</option>
+                <option value="ticket">Ticket Alimentação</option>
+              </select>
+            </label>
+            <label class="field">
+              <span>Status</span>
+              <select id="report-status" class="input">
+                <option value="all">Todos</option>
+                <option value="Pago">Somente Pagas</option>
+                <option value="Pendente">Somente Pendentes</option>
+              </select>
+            </label>
+          </form>
+        </section>
+
+        <!-- Resumo por Forma de Pagamento no Período -->
+        <section class="payment-summary-grid" id="report-payment-summary" aria-label="Totais por forma de pagamento"></section>
+
+        <!-- KPIs do Relatório -->
+        <section class="kpi-grid">
+          <article class="kpi-card">
+            <span class="kpi-card__label">Total no Período</span>
+            <strong class="kpi-card__value kpi-card__value--accent" id="rep-total">R$ 0,00</strong>
+            <span class="kpi-card__hint" id="rep-count">0 registros</span>
+          </article>
+          <article class="kpi-card">
+            <span class="kpi-card__label">Média por Dia (Período)</span>
+            <strong class="kpi-card__value" id="rep-daily-avg">R$ 0,00</strong>
+            <span class="kpi-card__hint" id="rep-days-span">0 dias analisados</span>
+          </article>
+          <article class="kpi-card">
+            <span class="kpi-card__label">Total Pago</span>
+            <strong class="kpi-card__value kpi-card__value--success" id="rep-paid">R$ 0,00</strong>
+            <span class="kpi-card__hint">Dentro do filtro</span>
+          </article>
+          <article class="kpi-card">
+            <span class="kpi-card__label">Total Pendente</span>
+            <strong class="kpi-card__value kpi-card__value--warning" id="rep-pending">R$ 0,00</strong>
+            <span class="kpi-card__hint">Dentro do filtro</span>
+          </article>
+        </section>
+
+        <!-- Tabela Detalhada do Relatório -->
+        <section class="card">
+          <div class="card__header">
+            <h3 class="card__title">Detalhamento do Período</h3>
+            <span class="card__subtitle" id="rep-range-label">Todos os lançamentos</span>
+          </div>
+          <div class="table-wrap">
+            <table class="report-table">
+              <thead>
+                <tr>
+                  <th>Data</th>
+                  <th>Descrição</th>
+                  <th>Categoria</th>
+                  <th>Pagamento</th>
+                  <th>Status</th>
+                  <th class="text-right">Valor (R$)</th>
+                </tr>
+              </thead>
+              <tbody id="report-table-body"></tbody>
+            </table>
+          </div>
+        </section>
+      </section>
+
+    </main>
+
+    <!-- Barra de Navegação Inferior para Celular (Flexbox) -->
+    <nav class="mobile-bottom-nav" aria-label="Navegação móvel">
+      <button type="button" class="mobile-bottom-nav__btn is-active" data-frame="dashboard">Visão Geral</button>
+      <button type="button" class="mobile-bottom-nav__btn" data-frame="pending">Pendentes</button>
+      <button type="button" class="mobile-bottom-nav__btn" data-frame="paid">Pagas</button>
+      <button type="button" class="mobile-bottom-nav__btn" data-frame="reports">Relatórios</button>
+    </nav>
+
+    <!-- Rodapé Obrigatório (Flexbox) -->
+    <footer class="app-footer">
+      <span class="app-footer__left">Desenvolvido por <strong>Matheus Sales Alves</strong></span>
+      <span class="app-footer__right">Tarefa 2: Meu primeiro deploy na nuvem de uma aplicação front-end (ProfºStrauss)</span>
+    </footer>
+  </div>
+
+  <!-- Modal CRUD (Criar / Editar Gasto) -->
+  <div id="expense-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title" hidden>
+    <div class="modal__backdrop" data-close-modal="true"></div>
+    <div class="modal__dialog">
+      <div class="modal__header">
+        <h2 id="modal-title" class="modal__title">Novo Lançamento</h2>
+        <button type="button" class="modal__close" data-close-modal="true" aria-label="Fechar">✕</button>
+      </div>
+      <form id="expense-form" class="modal__form">
+        <input type="hidden" id="expense-id" />
+        <label class="field">
+          <span>Descrição da Conta / Gasto</span>
+          <input type="text" id="expense-title" class="input" placeholder="Ex.: Conta de Água SAAE" required />
+        </label>
+
+        <div class="modal__row">
+          <label class="field">
+            <span>Categoria</span>
+            <select id="expense-category" class="input" required></select>
+          </label>
+          <label class="field">
+            <span>Valor (R$)</span>
+            <input type="number" id="expense-amount" class="input" step="0.01" min="0.01" placeholder="0,00" required />
+          </label>
+        </div>
+
+        <div class="modal__row">
+          <label class="field">
+            <span>Data / Vencimento</span>
+            <input type="date" id="expense-date" class="input" required />
+          </label>
+          <label class="field">
+            <span>Forma de Pagamento</span>
+            <select id="expense-payment" class="input" required>
+              <option value="pix">Pix</option>
+              <option value="cartao">Cartão</option>
+              <option value="dinheiro">Dinheiro</option>
+              <option value="ticket">Ticket Alimentação</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="modal__row">
+          <label class="field">
+            <span>Status</span>
+            <select id="expense-status" class="input" required>
+              <option value="Pendente">Pendente (A Pagar)</option>
+              <option value="Pago">Pago (Quitado)</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>Observações (opcional)</span>
+            <input type="text" id="expense-notes" class="input" placeholder="Ex.: Referente ao mês atual" />
+          </label>
+        </div>
+
+        <label class="check-inline">
+          <input type="checkbox" id="expense-recurring" />
+          <span>Repetir mensalmente (pré-lançar no próximo mês aguardando confirmação de valor)</span>
+        </label>
+
+        <div class="modal__actions">
+          <button type="button" class="btn btn--outline" data-close-modal="true">Cancelar</button>
+          <button type="submit" class="btn btn--primary">Salvar Lançamento</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="js/api.js"></script>
+  <script src="js/charts.js"></script>
+  <script src="js/report.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
