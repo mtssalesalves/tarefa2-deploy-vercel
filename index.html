@@ -11,7 +11,7 @@
     <!-- Cabeçalho Mobile-First (Flexbox) -->
     <header class="topbar">
       <div class="topbar__inner">
-        <div class="brand">
+        <div class="brand" id="brand-home" role="button" tabindex="0" title="Ir para Visão Geral">
           <div class="brand__mark" aria-hidden="true">R$</div>
           <div>
             <h1 class="brand__title">FinControl Mensal</h1>
@@ -64,8 +64,8 @@
               <span>Mês:</span>
               <input type="month" id="filter-month" class="input input--light" />
             </label>
-            <button type="button" id="btn-go-reports" class="btn btn--ghost-light">
-              Extrair Relatório
+            <button type="button" id="btn-go-reports" class="btn btn--ghost-light btn--sm">
+              Relatório ↗
             </button>
           </div>
         </section>

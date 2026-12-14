@@ -185,6 +185,7 @@ function switchFrame(frameName) {
   if (frameName === "reports") {
     ReportModule.render(state.expenses, CATEGORIES, PAYMENT_METHODS, formatBRL, formatDateBR);
   }
+  window.scrollTo({ top: 0, behavior: "instant" });
 }
 
 function renderCategoryDropdown() {
@@ -417,6 +418,16 @@ function init() {
     state.selectedCategories.clear();
     renderCategoryDropdown();
     renderDashboard();
+  });
+
+  // Logo do app direciona para Visão Geral
+  const brandHome = document.getElementById("brand-home");
+  brandHome.addEventListener("click", () => switchFrame("dashboard"));
+  brandHome.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      switchFrame("dashboard");
+    }
   });
 
   // Navegação entre frames
